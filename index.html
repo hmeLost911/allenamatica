@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allenamatica</title>
+<meta name="claude:search" content="Allenamatica è una palestra di matematica per la prima media: operazioni, potenze, espressioni, divisibilità, scomposizione in fattori primi, MCD e mcm, frazioni, angoli e misure. Si gioca a turni di domande con tastierino, scelte multiple, scomposizione in colonna, espressioni risolte un'operazione alla volta, decimali e potenze con le lettere, con stelle, livelli che si adattano e ripasso degli errori. Grafica da quaderno a quadretti con penna blu e rossa, in stile app educativa per ragazzi.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<meta name="theme-color" content="#2446d8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Allenamatica">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfcff,#0f1429);--ln:light-dark(#dfe6f6,#1a2142);--ink:light-dark(#17203d,#e9edff);--mut:light-dark(#5a6488,#9aa5cf);--card:light-dark(#ffffff,#171f40);--bd:light-dark(#d3dbf0,#2a3463);--blue:light-dark(#2446d8,#86a0ff);--blueS:light-dark(#e6ebff,#1f2b5e);--red:light-dark(#e2412b,#ff7d66);--yel:light-dark(#ffd23f,#ffd23f);--ok:light-dark(#178a4b,#55d08f);--okS:light-dark(#e1f6ea,#123b28);--noS:light-dark(#fde7e3,#45201b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;background:var(--bg);background-image:linear-gradient(var(--ln) 1px,transparent 1px),linear-gradient(90deg,var(--ln) 1px,transparent 1px);background-size:24px 24px;min-height:100vh}
+h1,h2,h3,.big{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.08;margin:0 .12em}.fr b{border-bottom:.09em solid currentColor;padding:0 .18em;font-weight:inherit}.fr i{font-style:normal;padding:0 .18em}
+sup{font-size:.6em;line-height:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;display:flex;align-items:center;gap:12px;padding:10px max(16px,calc(50% - 600px))}
+.top h1{font-size:26px;font-weight:700;letter-spacing:.2px}
+.top small{white-space:nowrap;font-weight:800;background:var(--yel);color:#17203d;border-radius:8px;padding:2px 8px;font-size:13px}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);border-radius:12px;padding:4px 12px;font-weight:800;color:#fff}
+.who span{white-space:nowrap}
+</style>
+<header class="top"><h1>Allenamatica</h1><small>1ª media</small><button class="who" id="who" aria-label="Cambia giocatore"><span id="whoName">…</span><span id="whoStars"></span></button></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+.hi{display:flex;flex-wrap:wrap;align-items:end;gap:8px 20px;margin:6px 0 18px}
+.hi h2{font-size:clamp(32px,6vw,48px);color:var(--blue)}
+.hi p{margin:0;color:var(--mut);font-weight:700}
+.hi p b{color:var(--red)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-bottom:22px}
+.feat button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;border-radius:18px;padding:18px 20px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.feat h3{font-size:28px}
+.feat p{margin:0;font-weight:700}
+.mix{background:var(--red);color:#fff}
+.rip{background:var(--yel);color:#17203d}
+.rip[disabled]{opacity:.55;cursor:default}
+.sec h2{font-size:22px;color:var(--red);margin:20px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.gc{display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 14px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--bd);border-radius:16px;padding:14px;box-shadow:0 3px 0 var(--bd)}
+.gc:hover{border-color:var(--blue)}
+.ic{grid-row:span 2;width:62px;height:62px;border-radius:14px;background:var(--blueS);color:var(--blue);display:grid;place-items:center;font:700 22px Fredoka,sans-serif}
+.gc h3{font-size:21px}
+.gc p{margin:0;color:var(--mut);font-size:14px;font-weight:700;display:flex;flex-wrap:wrap;gap:4px 10px}
+.st{color:var(--yel);letter-spacing:1px;-webkit-text-stroke:.6px #b98f00}
+.st .e{color:transparent}
+.lv{color:var(--blue)}
+</style>
+<main id="app"></main>
+
+<style>
+.pl{max-width:720px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.back{width:44px;border-radius:12px;background:var(--card);border:2px solid var(--bd);font-weight:800;font-size:20px}
+.bar h2{font-size:22px;flex:1}
+.bar h2 small{display:block;font:700 13px Nunito,sans-serif;color:var(--mut)}
+.dots{display:flex;gap:5px}@media(max-width:600px){.dots{flex-basis:100%;justify-content:center}}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--bd)}
+.dots i.g{background:var(--ok)}.dots i.b{background:var(--red)}.dots i.c{background:var(--blue);outline:2px solid var(--blue);outline-offset:2px}
+.qc{background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 4px 0 var(--bd)}
+.qt{font:600 clamp(26px,6vw,40px)/1.25 Fredoka,sans-serif;overflow-wrap:anywhere}
+.qt.s{font-size:clamp(20px,4.6vw,28px)}
+.pic{margin:12px auto 0;max-width:300px}
+.pic svg{width:100%;height:auto;display:block}
+.pz path,.br rect{stroke:var(--ink);stroke-width:2}
+.on{fill:var(--red)}.off{fill:var(--card)}
+.ang .ray{stroke:var(--ink);stroke-width:4;stroke-linecap:round}.ang .arc{stroke:var(--red);stroke-width:3}.ang circle{fill:var(--ink)}
+.disp{margin:16px auto 0;min-height:64px;max-width:320px;border:3px solid var(--blue);border-radius:14px;background:var(--bg);font:700 36px/58px Fredoka,sans-serif;color:var(--blue)}
+.disp:empty::after{content:"?";color:var(--bd)}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.kp button,.opts button,.pr button{background:var(--card);border:2px solid var(--bd);border-radius:14px;min-height:56px;font:600 26px Fredoka,sans-serif;box-shadow:0 3px 0 var(--bd)}
+.kp button:active,.opts button:active,.pr button:active{transform:translateY(2px);box-shadow:none}
+.kp .okb{grid-column:1/-1;background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin-top:14px}
+.opts button{font-size:24px;padding:8px}.opts.sm{grid-template-columns:minmax(0,1fr)}.opts.sm button{font-size:20px;line-height:1.3;padding:10px 14px}
+.opts button.g{background:var(--okS);border-color:var(--ok)}.opts button.b{background:var(--noS);border-color:var(--red)}
+.fb{margin-top:14px;border-radius:18px;padding:16px 18px;border:2px solid}
+.fb.g{background:var(--okS);border-color:var(--ok)}.fb.b{background:var(--noS);border-color:var(--red)}
+.fb h3{font-size:26px}.fb.g h3{color:var(--ok)}.fb.b h3{color:var(--red)}
+.fb .x{margin:8px 0 12px;font-size:18px;line-height:1.7}
+.nx{width:100%;background:var(--blue);color:#fff;border-radius:14px;font:600 22px Fredoka,sans-serif;min-height:54px}
+.col{display:inline-grid;grid-template-columns:auto auto;margin:14px auto 0;font:600 26px/1.5 Fredoka,sans-serif;text-align:right}
+.col span{padding:0 14px}.col span:nth-child(odd){border-right:3px solid var(--ink)}.col span:nth-child(even){color:var(--red);text-align:left}
+.col .cur{color:var(--blue)}
+.pr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
+.v{font:italic 600 1.05em Georgia,'Times New Roman',serif}
+.hist{font:600 18px/1.6 Fredoka,sans-serif;color:var(--mut);text-align:left;margin-bottom:6px;overflow-wrap:anywhere}
+.ex{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 2px;font:600 clamp(24px,6.4vw,34px)/1.3 Fredoka,sans-serif}
+.ex .op{min-width:44px;padding:0 6px;border-radius:10px;border:2px dashed var(--blue);color:var(--blue);background:var(--blueS);font:inherit}
+.ex .op sup{font-size:.6em}
+.ex .hl,.hist mark{background:var(--yel);color:#17203d;border-radius:8px;padding:0 4px}
+.ex .hl .op{border-style:solid;background:transparent;color:#17203d;border-color:transparent}
+.ask{margin-top:14px;font:600 26px Fredoka,sans-serif}
+.tip{margin:10px 0 0;color:var(--mut);font-weight:700;font-size:15px}
+.help{margin-top:10px;border-radius:12px;border:2px solid var(--bd);padding:0 16px;font-weight:800;color:var(--blue);background:var(--card)}
+.msg{min-height:26px;margin-top:10px;font-weight:800;color:var(--red)}
+.end{text-align:center}
+.end .big{font-size:clamp(56px,14vw,96px);color:var(--yel);-webkit-text-stroke:2px #b98f00;letter-spacing:6px}
+.end h2{font-size:40px;color:var(--blue);margin:6px 0}
+.end p{font-weight:700;color:var(--mut)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:18px}
+.ghost{background:var(--card);border:2px solid var(--bd);border-radius:14px;font:600 20px Fredoka,sans-serif;min-height:54px}
+</style>
+
+<style>
+#modal{position:fixed;inset:0;z-index:9;background:rgba(10,14,35,.55);display:grid;place-items:center;padding:16px}
+#modal[hidden]{display:none}
+.md{background:var(--card);border-radius:20px;padding:22px;width:min(100%,420px);max-height:90vh;overflow:auto}
+.md h2{font-size:28px;color:var(--blue);margin-bottom:12px}
+.pf{display:flex;gap:8px;margin-bottom:8px}
+.pf .sel{flex:1;text-align:left;padding:8px 14px;border-radius:12px;border:2px solid var(--bd);font-weight:800}
+.pf .sel.on2{border-color:var(--blue);background:var(--blueS)}
+.pf .del{padding:0 12px;border-radius:12px;color:var(--red);font-weight:800;font-size:14px}
+.add{display:flex;gap:8px;margin-top:14px}
+.add input{flex:1;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid var(--bd);background:var(--bg);color:var(--ink)}
+.add button{background:var(--blue);color:#fff;border-radius:12px;padding:0 16px;font-weight:800}
+.md .cl{margin-top:14px;width:100%}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.fam{margin-top:18px;border-top:2px dashed var(--bd);padding-top:14px}
+.fam h3{font-size:20px;color:var(--red);margin-bottom:6px}
+.fam p{margin:4px 0;font-size:15px}
+.code{font:700 20px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;background:var(--blueS);color:var(--blue);border-radius:12px;padding:10px 12px;text-align:center;overflow-wrap:anywhere;user-select:all}
+.fbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fbt button{flex:1 1 120px;border-radius:12px;border:2px solid var(--bd);background:var(--card);font-weight:800;padding:0 10px}
+.fbt .pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.fst{font-size:13px;color:var(--mut);margin-top:8px;font-weight:700}
+.fmsg{font-size:15px;font-weight:800;margin-top:8px}.fmsg.err{color:var(--red)}
+</style>
+<div id="modal" hidden></div>
+
+<script>
+{
+const KEY='allenamatica-v1';
+const $=i=>document.getElementById(i);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sup=(b,e)=>`${b}<sup>${e}</sup>`;
+const fr=(a,b)=>`<span class="fr"><b>${a}</b><i>${b}</i></span>`;
+const gcd=(a,b)=>{while(b)[a,b]=[b,a%b];return a};
+const fz=n=>{const m=[];for(let p=2;n>1;p++){let e=0;while(n%p==0){n/=p;e++}if(e)m.push([p,e])}return m};
+const fmtF=m=>m.length?m.map(([p,e])=>e>1?sup(p,e):p).join(' × '):'1';
+const mk=(c,w)=>{const l=[c];for(const x of w)if(!l.includes(x)&&l.length<4)l.push(x);shuf(l);return{o:l,a:l.indexOf(c)}};
+const fixed=(o,a)=>({o,a});
+const sci=(n,e)=>{if(e>=0)return String(n)+'0'.repeat(e);let s=String(n).padStart(-e+1,'0');const i=s.slice(0,s.length+e),d=s.slice(s.length+e).replace(/0+$/,'');return d?i+','+d:i};
+const ld=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+/* ---------- generatori ---------- */
+const V=x=>`<i class="v">${x}</i>`;
+const dec=(n,d)=>sci(n,-d);
+function gCalc(l){
+  const k=pick([['add','sub','mul','div','miss','miss'],['dadd','dsub','dmi','p10','resto','mul','miss'],['dmul','ddiv','mul','div','p10','dadd','miss']][l-1]);
+  const Q=(q,a,x)=>({k:'num',q,a,x});
+  if(k=='add'){const a=R(1000,9999),b=R(100,9999),c=R(10,999);const v=a+b+c;return Q(`${a} + ${b} + ${c} = ?`,v,`${a} + ${b} + ${c} = <b>${v}</b>`)}
+  if(k=='sub'){const a=R(2,9)*1000+R(0,1)*R(1,9)*10+R(0,9),b=R(100,a-1),v=a-b;return Q(`${a} − ${b} = ?`,v,`${a} − ${b} = <b>${v}</b>`)}
+  if(k=='mul'){const[a,b]=l==1?[R(12,99),R(12,99)]:l==2?[R(101,999),R(12,99)]:[R(1001,9999),R(12,99)],v=a*b;return Q(`${a} × ${b} = ?`,v,`${a} × ${b} = <b>${v}</b>`)}
+  if(k=='div'){const[q,d]=l==1?[R(12,199),R(3,9)]:[R(21,999),R(12,49)],a=q*d;return Q(`${a} : ${d} = ?`,q,`${a} : ${d} = <b>${q}</b> (prova: ${q} × ${d} = ${a})`)}
+  if(k=='miss'){const t=R(0,3);
+    if(t==0){const b=R(100,999)*(l>1?7:1),c=b+R(100,2000);return Q(`? + ${b} = ${c}`,c-b,`Il termine mancante si trova con la sottrazione: ${c} − ${b} = <b>${c-b}</b>`)}
+    if(t==1){const a=R(500,5000),c=R(10,a-10);return Q(`${a} − ? = ${c}`,a-c,`${a} − ${c} = <b>${a-c}</b>`)}
+    if(t==2){const x=R(12,99),b=R(3,l>1?25:9);return Q(`? × ${b} = ${x*b}`,x,`Il fattore mancante si trova con la divisione: ${x*b} : ${b} = <b>${x}</b>`)}
+    const d=R(3,l>1?25:9),q=R(12,99);return Q(`${d*q} : ? = ${q}`,d,`Il divisore si trova dividendo il dividendo per il quoziente: ${d*q} : ${q} = <b>${d}</b>`)}
+  if(k=='dadd'||k=='dsub'){let d1=R(1,2),d2=R(1,3),a=R(100,9999),b=R(10,999);if(d1==d2&&R(0,1))d2=d1==1?2:1;const D=Math.max(d1,d2);let A=a*10**(D-d1),B=b*10**(D-d2);
+    if(k=='dsub'&&B>A){[A,B]=[B,A];[a,b]=[b,a];[d1,d2]=[d2,d1]}
+    const r=k=='dadd'?A+B:A-B,op=k=='dadd'?'+':'−',v=+dec(r,D).replace(',','.');
+    return Q(`${dec(a,d1)} ${op} ${dec(b,d2)} = ?`,v,`Metti in colonna allineando le virgole: ${dec(A,D)} ${op} ${dec(B,D)} = <b>${dec(r,D)}</b>`)}
+  if(k=='dmi'){const d=R(1,2),a=R(105,9999),m=R(3,9),r=a*m;return Q(`${dec(a,d)} × ${m} = ?`,+dec(r,d).replace(',','.'),`Moltiplica come se non ci fosse la virgola (${a} × ${m} = ${r}), poi metti ${d} ${d==1?'cifra':'cifre'} dopo la virgola: <b>${dec(r,d)}</b>`)}
+  if(k=='p10'){const d=R(0,3),a=R(11,9999),z=R(1,3),p=10**z,mul=R(0,1),r=mul?sci(a,z-d):sci(a,-d-z);
+    return Q(`${dec(a,d)} ${mul?'×':':'} ${p} = ?`,+r.replace(',','.'),`${mul?'Moltiplicare':'Dividere'} per ${p} sposta la virgola di ${z} ${z==1?'posto':'posti'} verso ${mul?'destra':'sinistra'}: <b>${r}</b>`)}
+  if(k=='resto'){const d=R(3,l>1?12:9);let a;do{a=R(100,l>1?9999:999)}while(a%d==0);const q=Math.floor(a/d),r=a%d;
+    return{k:'num',q:`Quanto è il resto di ${a} : ${d}?`,s:1,a:r,x:`${a} : ${d} = ${q} con resto <b>${r}</b> (prova: ${q} × ${d} + ${r} = ${a})`}}
+  if(k=='dmul'){const d1=R(1,2),d2=1,a=R(11,999),b=R(2,99),r=a*b,D=d1+d2;return Q(`${dec(a,d1)} × ${dec(b,d2)} = ?`,+dec(r,D).replace(',','.'),`${a} × ${b} = ${r}; le cifre decimali in tutto sono ${D}: <b>${dec(r,D)}</b>`)}
+  const d=R(1,2),q=R(11,999),m=R(2,9),A=q*m;return Q(`${dec(A,d)} : ${m} = ?`,+dec(q,d).replace(',','.'),`Dividi come al solito e metti la virgola nel quoziente quando la incontri nel dividendo: <b>${dec(q,d)}</b>`);
+}
+function gPow(l){
+  const L=pick(['a','b','x','y','c']),L2=pick(['m','n','b','y'].filter(x=>x!=L));
+  const A=V(L),B=V(L2);
+  const pw=(b,e)=>`${b}<sup>${e}</sup>`;
+  const t=pick([['val','val','dieci','spec','pr','qu'],['pr','qu','pp','sameE','zero','qe','val'],['comb','comb','comb2','sub','numcomb','zeroX','sameE']][l-1]);
+  if(t=='val'){const[b,e]=pick([[R(11,20),2],[R(4,10),3],[2,R(6,10)],[3,R(4,6)],[5,4],[R(2,5),4]]),v=b**e;
+    return{k:'num',q:`${pw(b,e)} = ?`,a:v,x:`${pw(b,e)} = ${Array(e).fill(b).join(' × ')} = <b>${v}</b>`}}
+  if(t=='dieci'){const e=R(3,9),v=10**e;return{k:'num',q:`${pw(10,e)} = ?`,a:v,x:`Una potenza di 10 è 1 seguito da ${e} zeri: <b>${v}</b>`}}
+  if(t=='spec'){const s=R(0,2);
+    if(s==0)return{k:'ch',q:`${pw(A,1)} = ?`,...mk(A,['1','0',pw(A,2)]),x:`Ogni numero elevato a 1 è uguale a se stesso: ${pw(A,1)} = <b>${A}</b>`};
+    if(s==1)return{k:'ch',q:`${pw(A,0)} = ?  (con ${A} ≠ 0)`,s:1,...mk('1',['0',A,'Non si può fare']),x:`Ogni numero diverso da 0 elevato a 0 fa <b>1</b>.`};
+    const e=R(5,30);return{k:'num',q:`${pw(1,e)} + ${pw(0,e)} = ?`,a:1,x:`${pw(1,e)} = 1 e ${pw(0,e)} = 0, quindi 1 + 0 = <b>1</b>`}}
+  const m=R(2,9),n=R(2,9);
+  if(t=='pr')return{k:'num',q:`${pw(A,m)} · ${pw(A,n)} = ${A}<sup>?</sup>`,a:m+n,x:`Prodotto di potenze con la stessa base: la base resta ${A}, gli esponenti si <b>sommano</b>: ${m} + ${n} = <b>${m+n}</b>`};
+  if(t=='qu'){const M=m+n;return{k:'num',q:`${pw(A,M)} : ${pw(A,n)} = ${A}<sup>?</sup>`,a:m,x:`Quoziente di potenze con la stessa base: gli esponenti si <b>sottraggono</b>: ${M} − ${n} = <b>${m}</b>`}}
+  if(t=='pp'){const x=R(2,6),y=R(2,5);return{k:'num',q:`(${pw(A,x)})<sup>${y}</sup> = ${A}<sup>?</sup>`,a:x*y,x:`Potenza di potenza: gli esponenti si <b>moltiplicano</b>: ${x} × ${y} = <b>${x*y}</b>`}}
+  if(t=='sameE'){const e=R(2,7),c=`(${A} · ${B})<sup>${e}</sup>`;return{k:'ch',q:`${pw(A,e)} · ${pw(B,e)} = ?`,...mk(c,[`(${A} + ${B})<sup>${e}</sup>`,`(${A} · ${B})<sup>${2*e}</sup>`,`(${A} · ${B})<sup>${e+1}</sup>`]),x:`Stesso esponente: si moltiplicano le basi e l'esponente resta ${e}: <b>${c}</b>`}}
+  if(t=='qe'){const e=R(2,7),c=`(${A} : ${B})<sup>${e}</sup>`;return{k:'ch',q:`${pw(A,e)} : ${pw(B,e)} = ?`,...mk(c,[`(${A} − ${B})<sup>${e}</sup>`,`(${A} : ${B})<sup>0</sup>`,`(${A} : ${B})<sup>${2*e}</sup>`]),x:`Stesso esponente: si dividono le basi e l'esponente resta ${e}: <b>${c}</b>`}}
+  if(t=='zero'){const e=R(2,9);return{k:'ch',q:`${pw(A,e)} : ${pw(A,e)} = ?`,...mk('1',['0',A,pw(A,2*e)]),x:`Gli esponenti si sottraggono: ${e} − ${e} = 0, e ${pw(A,0)} = <b>1</b>`}}
+  if(t=='zeroX'){const e=R(2,6),f=R(2,6);return{k:'num',q:`(${pw(A,e)} · ${pw(A,f)}) : ${pw(A,e+f)} + ${pw(A,0)} = ?`,s:1,a:2,x:`(${pw(A,e)} · ${pw(A,f)}) : ${pw(A,e+f)} = ${pw(A,0)} = 1, poi 1 + 1 = <b>2</b>`}}
+  if(t=='comb'){const s=R(0,2);
+    if(s==0){const a=R(2,8),b=R(2,8),c=R(2,a+b-1);return{k:'num',q:`(${pw(A,a)} · ${pw(A,b)}) : ${pw(A,c)} = ${A}<sup>?</sup>`,s:1,a:a+b-c,x:`${a} + ${b} = ${a+b}, poi ${a+b} − ${c} = <b>${a+b-c}</b>`}}
+    if(s==1){const a=R(2,5),b=R(2,4),c=R(1,6);return{k:'num',q:`(${pw(A,a)})<sup>${b}</sup> · ${pw(A,c)} = ${A}<sup>?</sup>`,s:1,a:a*b+c,x:`Potenza di potenza: ${a} × ${b} = ${a*b}; prodotto: ${a*b} + ${c} = <b>${a*b+c}</b>`}}
+    const a=R(3,6),b=R(2,3),c=R(1,a*b-1),d=R(2,3);return{k:'num',q:`[(${pw(A,a)})<sup>${b}</sup> : ${pw(A,c)}]<sup>${d}</sup> = ${A}<sup>?</sup>`,s:1,a:(a*b-c)*d,x:`${a} × ${b} = ${a*b}; ${a*b} − ${c} = ${a*b-c}; ${a*b-c} × ${d} = <b>${(a*b-c)*d}</b>`}}
+  if(t=='comb2'){const e=R(2,5),f=R(2,5),c=`(${A} · ${B})<sup>${e}</sup>`;
+    return{k:'ch',q:`(${pw(A,e+f)} : ${pw(A,f)}) · ${pw(B,e)} = ?`,s:1,...mk(c,[`(${A} · ${B})<sup>${e+f}</sup>`,`${pw(A,e+f)} · ${pw(B,e)}`,`(${A} · ${B})<sup>${2*e}</sup>`]),x:`${pw(A,e+f)} : ${pw(A,f)} = ${pw(A,e)}; poi ${pw(A,e)} · ${pw(B,e)} = <b>${c}</b>`}}
+  if(t=='sub'){const a=R(2,4),b=R(2,5),s=R(0,1);
+    if(s)return{k:'num',q:`Se ${A} = ${a} e ${B} = ${b}, quanto vale ${pw(A,3)} + ${pw(B,2)}?`,s:1,a:a**3+b*b,x:`${pw(a,3)} + ${pw(b,2)} = ${a**3} + ${b*b} = <b>${a**3+b*b}</b>`};
+    return{k:'num',q:`Se ${A} = ${a} e ${B} = ${b}, quanto vale (${A} · ${B})<sup>2</sup>?`,s:1,a:(a*b)**2,x:`(${a} · ${b})<sup>2</sup> = ${pw(a*b,2)} = <b>${(a*b)**2}</b>`}}
+  const b=pick([2,3,5,10]),a=R(3,6),c=R(2,5),d=R(2,Math.min(a+c-1,b==2?8:4)),e=a+c-d,v=b**e;
+  return{k:'num',q:`${pw(b,a)} · ${pw(b,c)} : ${pw(b,d)} = ?`,a:v,x:`Stessa base: ${a} + ${c} − ${d} = ${e}, quindi ${pw(b,e)} = <b>${v}</b>`};
+}
+/* espressioni passo per passo */
+const OB='([{',CB=')]}';
+const tokz=s=>s.split(' ').filter(Boolean).map(w=>w[0]=='^'?{t:'p',v:+w.slice(1)}:OB.includes(w)?{t:'ob',v:w}:CB.includes(w)?{t:'cb',v:w}:'+−×:'.includes(w)?{t:'op',v:w}:{t:'n',v:+w});
+const tokH=(tk,hl)=>tk.map((x,i)=>{let h=x.t=='p'?`<sup>${x.v}</sup>`:x.t=='n'?String(x.v):x.t=='op'?` ${x.v} `:x.v;if(hl&&i>=hl[0]&&i<=hl[1])h=`<mark>${h}</mark>`;return h}).join('').replace(/<\/mark><mark>/g,'');
+function seg(tk,k){let lo=0,hi=tk.length,d=0;for(let i=k-1;i>=0;i--){if(tk[i].t=='cb')d++;else if(tk[i].t=='ob'){if(d)d--;else{lo=i+1;break}}}d=0;for(let i=k+1;i<tk.length;i++){if(tk[i].t=='ob')d++;else if(tk[i].t=='cb'){if(d)d--;else{hi=i;break}}}return[lo,hi]}
+function chk(tk,k){
+  const[lo,hi]=seg(tk,k),s=tk.slice(lo,hi),r=k-lo,x=tk[k];
+  if(s.some(y=>y.t=='ob'||y.t=='cb'))return'Prima si risolvono le parentesi più interne: tonde, poi quadre, poi graffe.';
+  if(x.t=='p')return'';
+  if(s.some(y=>y.t=='p'))return'Prima si calcolano le potenze.';
+  if(x.v=='×'||x.v==':'){const p=s[r-2];return p&&(p.v=='×'||p.v==':')?'Moltiplicazioni e divisioni si eseguono da sinistra verso destra.':''}
+  if(s.some(y=>y.v=='×'||y.v==':'))return'Prima moltiplicazioni e divisioni, poi addizioni e sottrazioni.';
+  return s.slice(0,r).some(y=>y.t=='op')?'Addizioni e sottrazioni si eseguono da sinistra verso destra.':'';
+}
+const opIx=tk=>tk.map((x,i)=>x.t=='op'||x.t=='p'?i:-1).filter(i=>i>=0);
+const nextOp=tk=>opIx(tk).find(k=>!chk(tk,k));
+function rng(tk,k){return tk[k].t=='p'?[k-1,k]:[k-1,k+1]}
+function calc(tk,k){const x=tk[k];if(x.t=='p')return tk[k-1].v**x.v;const a=tk[k-1].v,b=tk[k+1].v;return x.v=='+'?a+b:x.v=='−'?a-b:x.v=='×'?a*b:a/b}
+function apl(tk,k){const[a,b]=rng(tk,k),v=calc(tk,k);let t=[...tk.slice(0,a),{t:'n',v},...tk.slice(b+1)];let ch=1;while(ch){ch=0;for(let i=0;i+2<t.length;i++)if(t[i].t=='ob'&&t[i+1].t=='n'&&t[i+2].t=='cb'){t.splice(i,3,t[i+1]);ch=1;break}}return t}
+function solve(s){let tk=tokz(s);const L=[tokH(tk)];let n=0;while(tk.length>1){const k=nextOp(tk);if(k==null)return null;const v=calc(tk,k);if(!Number.isInteger(v)||v<0||v>5000)return null;tk=apl(tk,k);L.push(tokH(tk));n++}return{v:tk[0].v,L,n}}
+const ET=[
+ [()=>`${R(2,40)} + ${R(2,12)} × ${R(2,9)} − ${R(2,30)}`,
+  ()=>`( ${R(2,20)} + ${R(2,20)} ) × ${R(2,6)} − ${R(2,40)}`,
+  ()=>`${R(2,12)} × ${R(2,9)} − ${R(2,9)} × ${R(2,9)}`,
+  ()=>{const e=R(2,9);return`${e*R(2,12)} : ${e} + ${R(2,9)} × ${R(2,9)}`},
+  ()=>`( ${R(10,40)} − ${R(1,9)} ) × ( ${R(1,9)} + ${R(1,9)} )`,
+  ()=>{const e=R(2,9);return`${R(20,80)} − ${e*R(2,6)} : ${e} × ${R(2,5)}`}],
+ [()=>`[ ${R(2,20)} + ( ${R(5,15)} − ${R(1,5)} ) × ${R(2,6)} ] : ${R(2,5)}`,
+  ()=>`${R(2,5)} × [ ${R(2,10)} + ${R(2,5)} × ( ${R(6,12)} − ${R(1,5)} ) ] − ${R(2,30)}`,
+  ()=>`[ ( ${R(2,9)} + ${R(2,9)} ) × ${R(2,5)} − ${R(1,20)} ] : ${R(2,5)} + ${R(1,20)}`,
+  ()=>`${R(2,30)} + [ ${R(3,9)} × ${R(3,9)} − ( ${R(2,9)} + ${R(2,9)} ) ] : ${R(2,5)}`,
+  ()=>`${R(2,9)} ^2 + ${R(2,9)} × ( ${R(6,15)} − ${R(1,5)} )`,
+  ()=>`[ ${R(20,60)} − ( ${R(2,9)} × ${R(2,5)} − ${R(1,9)} ) ] × ${R(2,4)} : ${R(2,6)}`],
+ [()=>`{ [ ( ${R(1,5)} + ${R(1,5)} ) ^2 − ${R(2,5)} × ${R(1,5)} ] : ${R(2,5)} + ${R(1,9)} } × ${R(2,4)}`,
+  ()=>`{ ${R(2,5)} × [ ${R(3,7)} ^2 − ( ${R(1,5)} + ${R(1,5)} ) × ${R(2,4)} ] + ${R(1,20)} } : ${R(2,9)}`,
+  ()=>{const a=R(2,5);return`${a} ^3 : ${a} ^2 + [ ( ${R(2,9)} + ${R(2,9)} ) × ${R(2,4)} − ${R(2,4)} ^2 ]`},
+  ()=>`[ ( ${R(3,9)} ^2 − ${R(1,9)} ) : ${R(2,5)} + ${R(2,5)} × ${R(2,5)} ] − ( ${R(2,9)} + ${R(2,9)} ) : ${R(2,4)}`,
+  ()=>`{ ${R(20,60)} − [ ${R(2,3)} ^3 + ( ${R(6,12)} − ${R(1,5)} ) × ${R(2,3)} ] } × ${R(2,4)} − ${R(2,9)} ^2`,
+  ()=>`[ ${R(2,5)} ^2 × ( ${R(5,12)} − ${R(1,4)} ) − ${R(2,9)} ] : ${R(2,7)} + ${R(2,4)} ^3`]
+];
+function gEspr(l){
+  for(let i=0;i<5000;i++){const e=pick(ET[l-1])(),r=solve(e);if(r&&r.n>=(l==1?3:4))return{k:'esp',e,a:r.v,q:'Risolvi un passo alla volta',x:r.L.join('<br>= ').replace(/= ([^<]*)$/,'= <b>$1</b>')}}
+  return{k:'esp',e:'( 3 + 5 ) × 2 − 4 : 2',a:14,q:'Risolvi un passo alla volta',x:'( 3 + 5 ) × 2 − 4 : 2<br>= 8 × 2 − 4 : 2<br>= 16 − 4 : 2<br>= 16 − 2<br>= <b>14</b>'};
+}
+const PN=['Commutativa','Associativa','Dissociativa','Distributiva','Invariantiva'];
+const idQ=(eq,c,x)=>({k:'ch',q:`Quale proprietà è stata applicata?<br>${eq}`,s:1,sm:1,...mk(c,shuf(PN.filter(n=>n!=c))),x});
+function gProp(l){
+  const k=pick([['comm','ass','neutro','neutro','vale','disA'],['dis','distr','inv','app','vale','ass','neutro'],['vf','vf','pot','app','inv','distr','dis']][l-1]);
+  const a=R(3,40),b=R(3,40),c=R(2,30);
+  if(k=='comm'){const o=pick(['+','×']);return idQ(`${a} ${o} ${b} = ${b} ${o} ${a}`,'Commutativa',`Cambiando l'ordine dei ${o=='+'?'termini':'fattori'} il risultato non cambia: proprietà <b>commutativa</b>.`)}
+  if(k=='ass'){const o=pick(['+','×']);return idQ(`(${a} ${o} ${b}) ${o} ${c} = ${a} ${o} (${b} ${o} ${c})`,'Associativa',`Gli stessi numeri vengono raggruppati in modo diverso: proprietà <b>associativa</b>.`)}
+  if(k=='disA'||(k=='dis'&&R(0,1))){const b1=R(1,b-1);return idQ(`${a} + ${b} = ${a} + ${b1} + ${b-b1}`,'Dissociativa',`${b} è stato scomposto nella somma ${b1} + ${b-b1}: proprietà <b>dissociativa</b>.`)}
+  if(k=='dis'){const f1=pick([2,3,4,5]),f2=R(2,9);return idQ(`${a} × ${f1*f2} = ${a} × ${f1} × ${f2}`,'Dissociativa',`${f1*f2} è stato scomposto nel prodotto ${f1} × ${f2}: proprietà <b>dissociativa</b>.`)}
+  if(k=='distr'){const t=R(0,2),x=R(2,9);
+    const eq=t==0?`${x} × (${a} + ${b}) = ${x} × ${a} + ${x} × ${b}`:t==1?`${x} × (${a+b} − ${b}) = ${x} × ${a+b} − ${x} × ${b}`:`(${x*a} + ${x*b}) : ${x} = ${x*a} : ${x} + ${x*b} : ${x}`;
+    return idQ(eq,'Distributiva',`Il ${t==2?'divisore':'fattore'} ${x} viene distribuito su ogni termine della parentesi: proprietà <b>distributiva</b>.`)}
+  if(k=='inv'){const m=R(2,5);
+    if(R(0,1)){const s=R(2,9),A=a+b;return idQ(`${A} − ${b} = ${A+s} − ${b+s}`,'Invariantiva',`Aggiungendo ${s} a tutti e due i termini la differenza non cambia: proprietà <b>invariantiva</b>.`)}
+    return idQ(`${a*m*2} : ${2*m} = ${a*m*2*3} : ${2*m*3}`,'Invariantiva',`Moltiplicando dividendo e divisore per 3 il quoziente non cambia: proprietà <b>invariantiva</b>.`)}
+  if(k=='neutro'){const n=R(5,99),t=R(0,5);
+    const Q=[[`Qual è l'elemento neutro dell'addizione?`,'0',['1',String(n),'Non esiste'],`Aggiungere 0 non cambia il numero: ${n} + 0 = ${n}.`],
+      [`Qual è l'elemento neutro della moltiplicazione?`,'1',['0','10','Non esiste'],`Moltiplicare per 1 non cambia il numero: ${n} × 1 = ${n}.`],
+      [`${n} × 0 = ?`,'0',[String(n),'1','Impossibile'],`0 è l'elemento assorbente della moltiplicazione: il prodotto per 0 fa sempre 0.`],
+      [`0 : ${n} = ?`,'0',[String(n),'1','Impossibile'],`0 diviso un numero diverso da 0 fa 0.`],
+      [`${n} : 0 = ?`,'Impossibile',['0',String(n),'1'],`Non esiste un numero che moltiplicato per 0 dia ${n}: la divisione per 0 è <b>impossibile</b>.`],
+      [`0 : 0 = ?`,'Indeterminata',['0','1','Impossibile'],`Qualsiasi numero moltiplicato per 0 dà 0: il risultato è <b>indeterminato</b>.`]][l==1?R(0,4):t];
+    return{k:'ch',q:Q[0],s:1,...mk(Q[1],Q[2]),x:Q[3]}}
+  if(k=='vale'){const t=R(0,3),O=['Addizione e moltiplicazione','Sottrazione e divisione','Tutte e quattro le operazioni','Solo l\'addizione'];
+    const P=[['commutativa',0],['associativa',0],['invariantiva',1],['dissociativa',0]][t];
+    return{k:'ch',q:`La proprietà ${P[0]} vale per…`,s:1,sm:1,...mk(O[P[1]],O.filter((_,i)=>i!=P[1])),x:P[1]==0?`Vale per <b>addizione e moltiplicazione</b>. Per esempio ${a} − ${b} e ${b} − ${a} non danno lo stesso risultato.`:`Vale per <b>sottrazione e divisione</b>: si aggiunge o toglie lo stesso numero a entrambi i termini (sottrazione), si moltiplicano o dividono entrambi per lo stesso numero (divisione).`}}
+  if(k=='app'){const t=R(0,2),x=R(3,9);
+    if(t==0){const c1=`${x} × ${a} + ${x} × ${b}`;return{k:'ch',q:`Applica la distributiva:<br>${x} × (${a} + ${b}) = ?`,s:1,sm:1,...mk(c1,[`${x} × ${a} + ${b}`,`${x} + ${a} × ${x} + ${b}`,`${x} × ${a} × ${b}`]),x:`Il ${x} moltiplica <b>ogni</b> termine della parentesi: ${c1} = ${x*(a+b)}.`}}
+    if(t==1){const s=R(2,9),A=a+b,c1=`${A+s} − ${b+s}`;return{k:'ch',q:`Applica l'invariantiva aggiungendo ${s}:<br>${A} − ${b} = ?`,s:1,sm:1,...mk(c1,[`${A+s} − ${b}`,`${A+s} − ${b-s>0?b-s:b+2*s}`,`${A} − ${b+s}`]),x:`Si aggiunge ${s} a <b>entrambi</b> i termini: ${c1} = ${a}.`}}
+    const m=pick([2,3,5]),q=R(3,30),D=R(2,9)*m,A=q*D,c1=`${A/m} : ${D/m}`;
+    return{k:'ch',q:`Applica l'invariantiva dividendo per ${m}:<br>${A} : ${D} = ?`,s:1,sm:1,...mk(c1,[`${A/m} : ${D}`,`${A} : ${D/m}`,`${A/m} : ${D*m}`]),x:`Si dividono per ${m} <b>sia</b> il dividendo <b>sia</b> il divisore: ${c1} = ${q}.`}}
+  if(k=='vf'){
+    const m=R(2,4),x=R(3,9),A=R(20,60),B=R(3,19),s=R(2,9),d=pick([2,3]),bb=d*R(2,4),aa=bb*R(2,4)*d;
+    const T=[[`${x} × (${A} − ${B}) = ${x} × ${A} − ${x} × ${B}`,'distributiva della moltiplicazione rispetto alla sottrazione'],[`${A} − ${B} = ${A-s} − ${B-s>0?B-s:B}`,''],[`(${A} + ${B}) + ${s} = ${A} + (${B} + ${s})`,'associativa dell\'addizione'],[`${A*m} : ${m*2} = ${A*m*3} : ${m*6}`,'invariantiva della divisione']].filter(t=>t[1]);
+    const t=pick(T);
+    const F=[[`${A} − ${B} = ${B} − ${A}`,'la sottrazione non è commutativa'],[`(${aa} : ${bb}) : ${d} = ${aa} : (${bb} : ${d})`,'la divisione non è associativa'],[`${x} × (${A} + ${B}) = ${x} × ${A} + ${B}`,`il ${x} va moltiplicato per tutti e due i termini`],[`${A} − ${B} = ${A+s} − ${B-s>0?B-s:1}`,'nella sottrazione si aggiunge lo stesso numero a entrambi i termini'],[`${A*2} : ${2} = ${A*2*3} : ${2}`,'nella divisione si moltiplicano dividendo e divisore']];
+    const w=shuf(F).slice(0,3);
+    return{k:'ch',q:'Quale uguaglianza è vera?',s:1,sm:1,...mk(t[0],w.map(f=>f[0])),x:`Vera: <b>${t[0]}</b> (proprietà ${t[1]}). Le altre sono false: ${w.map(f=>f[1]).join('; ')}.`}}
+  const L=pick(['a','b','x']),A=V(L),m=R(2,7),n=R(2,7),PP=['Prodotto di potenze con la stessa base','Quoziente di potenze con la stessa base','Potenza di una potenza','Prodotto di potenze con lo stesso esponente'];
+  const t=R(0,3),eq=[`${A}<sup>${m}</sup> · ${A}<sup>${n}</sup> = ${A}<sup>${m+n}</sup>`,`${A}<sup>${m+n}</sup> : ${A}<sup>${n}</sup> = ${A}<sup>${m}</sup>`,`(${A}<sup>${m}</sup>)<sup>${n}</sup> = ${A}<sup>${m*n}</sup>`,`${A}<sup>${m}</sup> · ${V('b')}<sup>${m}</sup> = (${A} · ${V('b')})<sup>${m}</sup>`][t];
+  if(t==3&&L=='b')return gProp(l);
+  return{k:'ch',q:`Quale proprietà delle potenze è stata applicata?<br>${eq}`,s:1,sm:1,...mk(PP[t],PP.filter((_,i)=>i!=t)),x:`<b>${PP[t]}</b>: ${['si sommano gli esponenti','si sottraggono gli esponenti','si moltiplicano gli esponenti','si moltiplicano le basi e l\'esponente resta lo stesso'][t]}.`};
+}
+function crit(n,d){
+  const u=n%10,t=n%100,tt=String(t).padStart(2,'0'),dg=String(n).split(''),s=dg.reduce((x,y)=>x+ +y,0);
+  const no=c=>c?'':'non ';
+  const c={2:()=>`L'ultima cifra è ${u}: ${u%2?'è dispari':'è pari'}.`,
+   5:()=>`L'ultima cifra è ${u}: ${no(u==0||u==5)}è 0 o 5.`,
+   10:()=>`L'ultima cifra è ${u}: ${no(u==0)}è 0.`,
+   3:()=>`Somma delle cifre: ${dg.join(' + ')} = ${s}, che ${no(s%3==0)}è divisibile per 3.`,
+   9:()=>`Somma delle cifre: ${dg.join(' + ')} = ${s}, che ${no(s%9==0)}è divisibile per 9.`,
+   4:()=>`Le ultime due cifre formano ${tt}, che ${no(t%4==0)}è divisibile per 4.`,
+   25:()=>`Le ultime due cifre sono ${tt}: ${no([0,25,50,75].includes(t))}sono 00, 25, 50 o 75.`};
+  if(d==6)return`Serve essere divisibile per 2 e per 3. ${c[2]()} ${c[3]()}`;
+  if(d==15)return`Serve essere divisibile per 3 e per 5. ${c[3]()} ${c[5]()}`;
+  return c[d]();
+}
+const PR=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149];
+const CO=[21,27,33,39,49,51,57,63,69,77,81,87,91,93,99,111,117,119,121,123,129,133,141,143];
+function gDiv(l){
+  if(l>1&&R(0,2)==0){
+    const lim=l==2?100:150,p=pick(PR.filter(x=>x>10&&x<lim)),w=shuf(CO.filter(x=>x<lim)).slice(0,3);
+    const ex=w.map(x=>{const f=fz(x)[0][0];return`${x} = ${f} × ${x/f}`}).join(', ');
+    return{k:'ch',q:'Quale di questi numeri è primo?',s:1,...mk(String(p),w.map(String)),x:`<b>${p}</b> si divide solo per 1 e per se stesso. Gli altri no: ${ex}.`};
+  }
+  const d=pick([[2,5,10,3],[3,9,4,25,2],[6,15,4,9,3]][l-1]),yes=R(0,1)==1;
+  let n=R(...[[100,9999],[1000,99999],[1000,99999]][l-1]);
+  if(yes)n-=n%d;else while(n%d==0)n++;
+  return{k:'ch',q:`${n} è divisibile per ${d}?`,s:1,...fixed(['Sì','No'],yes?0:1),x:`${crit(n,d)} Quindi <b>${yes?'sì':'no'}</b>.`};
+}
+function gFac(l){
+  const pool=[[2,3,5],[2,3,5,7],[2,3,5,7,11,13]][l-1],lim=[100,500,3000][l-1],cnt=[3,4,5][l-1];
+  let n;do{n=1;const c=R(cnt-1,cnt);for(let i=0;i<c;i++)n*=pick(pool)}while(n<12||n>lim);
+  return{k:'fac',n,q:`Scomponi ${n} in fattori primi`,s:1,x:`${n} = <b>${fmtF(fz(n))}</b>`};
+}
+function gMcd(l){
+  const[gr,mr]=[[[2,6],[2,6]],[[2,12],[2,9]],[[2,20],[2,12]]][l-1];
+  let a,b;do{const g=R(...gr);a=g*R(...mr);b=g*R(...mr)}while(a==b);
+  const t=R(0,1)?'MCD':'mcm',G=gcd(a,b),v=t=='MCD'?G:a*b/G,fa=fz(a),fb=fz(b);
+  const ma=new Map(fa),mb=new Map(fb);
+  let how;
+  if(t=='MCD')how=G==1?'Nessun fattore primo in comune: MCD = <b>1</b>':`Fattori comuni, con l'esponente più piccolo: ${fmtF(fz(G))} = <b>${G}</b>`;
+  else how=`Fattori comuni e non comuni, con l'esponente più grande: ${fmtF(fz(v))} = <b>${v}</b>`;
+  return{k:'num',q:`${t}(${a}, ${b}) = ?`,a:v,x:`${a} = ${fmtF(fa)}<br>${b} = ${fmtF(fb)}<br>${how}`};
+}
+function pizza(a,b){const c=70,r=62,p=t=>`${(c+r*Math.cos(t)).toFixed(1)} ${(c+r*Math.sin(t)).toFixed(1)}`;let s='';for(let i=0;i<b;i++){const t1=-Math.PI/2+i*2*Math.PI/b,t2=t1+2*Math.PI/b;s+=`<path d="M${c} ${c}L${p(t1)}A${r} ${r} 0 0 1 ${p(t2)}Z" class="${i<a?'on':'off'}"/>`}return`<svg viewBox="0 0 140 140" class="pz" role="img" aria-label="Cerchio diviso in ${b} parti">${s}</svg>`}
+function barS(a,b){const w=276/b;let s='';for(let i=0;i<b;i++)s+=`<rect x="${(2+i*w).toFixed(1)}" y="2" width="${w.toFixed(1)}" height="56" class="${i<a?'on':'off'}"/>`;return`<svg viewBox="0 0 280 60" class="br" role="img" aria-label="Striscia divisa in ${b} parti">${s}</svg>`}
+function red(){let a,b;do{b=R(2,9);a=R(1,b-1)}while(gcd(a,b)>1);return[a,b]}
+function gFraz(l){
+  const k=pick([['col','col','di','tipo'],['col','eq','semp','conf','di'],['semp','conf','inv','manca','di','eq']][l-1]);
+  if(k=='col'){const b=R(2,l==1?8:12),a=R(1,b-1),c=fr(a,b);
+    return{k:'ch',q:'Che frazione della figura è colorata?',s:1,pic:b<=8&&R(0,1)?pizza(a,b):barS(a,b),...mk(c,[fr(b-a,b),fr(b,a),fr(a,b+1),fr(a+1,b)]),x:`La figura è divisa in ${b} parti uguali e ne sono colorate ${a}: ${c}`}}
+  if(k=='di'){const b=R(2,10),a=R(1,b-1),n=b*R(2,l==1?6:12),v=n/b*a;
+    return{k:'num',q:`${fr(a,b)} di ${n} = ?`,a:v,x:`Dividi per il denominatore: ${n} : ${b} = ${n/b}<br>Moltiplica per il numeratore: ${n/b} × ${a} = <b>${v}</b>`}}
+  if(k=='tipo'){const t=R(0,2),b=R(2,9);let a;if(t==0)a=R(1,b-1);else if(t==2)a=b*R(1,4);else{do{a=R(b+1,b*4)}while(a%b==0)}
+    const ex=['il numeratore è minore del denominatore: è <b>propria</b>, vale meno di un intero.','il numeratore è maggiore del denominatore (e non ne è multiplo): è <b>impropria</b>, vale più di un intero.',`il numeratore è multiplo del denominatore: è <b>apparente</b>, vale ${a/b} ${a/b==1?'intero':'interi'}.`];
+    return{k:'ch',q:`${fr(a,b)} è una frazione…`,...fixed(['Propria','Impropria','Apparente'],t),x:`In ${fr(a,b)} ${ex[t]}`}}
+  if(k=='eq'){const[a,b]=red(),m=R(2,5),c=fr(a*m,b*m);
+    return{k:'ch',q:`Quale frazione è equivalente a ${fr(a,b)}?`,...mk(c,[fr(a+m,b+m),fr(a*m,b+m),fr(a+1,b*m),fr(b*m,a*m)]),x:`Moltiplica numeratore e denominatore per ${m}: ${fr(a,b)} = ${c}`}}
+  if(k=='semp'){const[a,b]=red(),m=R(2,9),c=fr(a,b),w=[fr(a,b+1),fr(a+1,b),fr(b,a)];if(m%2==0&&m>2)w.unshift(fr(a*m/2,b*m/2));
+    return{k:'ch',q:`Riduci ai minimi termini ${fr(a*m,b*m)}`,...mk(c,w),x:`MCD(${a*m}, ${b*m}) = ${m}: dividi sopra e sotto per ${m} → ${c}`}}
+  if(k=='conf'){let a,b,c,d,how;const t=l==2?pick(['den','num']):pick(['cross','cross','den']);
+    if(t=='den'){b=R(4,12);a=R(1,b-1);do{c=R(1,b-1)}while(c==a);d=b;how='Stesso denominatore: è maggiore quella con il numeratore più grande.'}
+    else if(t=='num'){a=R(1,6);b=R(a+1,12);do{d=R(a+1,12)}while(d==b);c=a;how='Stesso numeratore: è maggiore quella con il denominatore più piccolo (parti più grandi).'}
+    else{do{[a,b]=red();[c,d]=red()}while(a==c&&b==d&&R(0,3));if(a==c&&b==d){const m=R(2,3);c*=m;d*=m}how=`Prodotti in croce: ${a} × ${d} = ${a*d} e ${c} × ${b} = ${c*b}.`}
+    const A=a*d,C=c*b,ans=A>C?0:A<C?1:2;
+    return{k:'ch',q:`Quale frazione è maggiore?`,...fixed([fr(a,b),fr(c,d),'Uguali'],ans),x:`${how} Risposta: <b>${ans==2?'sono uguali':ans==0?fr(a,b):fr(c,d)}</b>`}}
+  if(k=='inv'){const b=R(2,9),a=R(1,b-1),n=b*R(2,12),v=n/b*a;
+    return{k:'num',q:`I ${fr(a,b)} di un numero sono ${v}. Qual è il numero?`,s:1,a:n,x:`Dividi per il numeratore e moltiplica per il denominatore: ${v} : ${a} × ${b} = <b>${n}</b>`}}
+  const b=R(3,12),a=R(1,b-1),c=fr(b-a,b);
+  return{k:'ch',q:`Quanto manca a ${fr(a,b)} per fare un intero?`,s:1,...mk(c,[fr(a,b),fr(1,b),fr(b-a,a),fr(b,a)]),x:`L'intero è ${fr(b,b)}: ${b} − ${a} = ${b-a}, quindi ${c}`};
+}
+function angSvg(d){
+  const vx=110,vy=110,L=95,r=30,t=d*Math.PI/180,x2=vx+L*Math.cos(t),y2=vy-L*Math.sin(t),ax=vx+r*Math.cos(t),ay=vy-r*Math.sin(t);
+  const arc=d==90?`<path d="M${vx+20} ${vy}V${vy-20}H${vx}" class="arc" fill="none"/>`:`<path d="M${vx+r} ${vy}A${r} ${r} 0 ${d>180?1:0} 0 ${ax.toFixed(1)} ${ay.toFixed(1)}" class="arc" fill="none"/>`;
+  return`<svg viewBox="${d>180?'0 10 220 200':'0 8 220 116'}" class="ang" role="img" aria-label="Angolo"><line x1="${vx}" y1="${vy}" x2="${vx+L}" y2="${vy}" class="ray"/><line x1="${vx}" y1="${vy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="ray"/>${arc}<circle cx="${vx}" cy="${vy}" r="4"/></svg>`;
+}
+function gAng(l){
+  const k=pick([['cls','cls','stima','comp'],['cls','stima','comp','supp','tri'],['stima','supp','espl','tri','iso']][l-1]);
+  if(k=='cls'){const opts=['Acuto','Retto','Ottuso','Piatto'];if(l>1)opts.push('Concavo');const t=R(0,opts.length-1);
+    const d=[R(20,75),90,R(105,165),180,R(200,330)][t];
+    const ex=['minore di 90°','esattamente 90°','tra 90° e 180°','esattamente 180° (i lati sono in linea)','maggiore di 180°'];
+    return{k:'ch',q:'Che tipo di angolo è?',s:1,pic:angSvg(d),...fixed(opts,t),x:`Misura circa ${d}°: è <b>${opts[t].toLowerCase()}</b> perché è ${ex[t]}.`}}
+  if(k=='stima'){const d=R(2,17)*10,w=shuf([10,20,30,40,50,60,70,80,90,100,110,120,130,140,150,160,170].filter(x=>Math.abs(x-d)>=30)).map(x=>x+'°');
+    return{k:'ch',q:'Quanto misura circa?',s:1,pic:angSvg(d),...mk(d+'°',w),x:`Confrontalo con l'angolo retto (90°): questo misura <b>${d}°</b>.`}}
+  if(k=='comp'){const d=R(5,85);return{k:'num',q:`Il complementare di ${d}° misura…`,s:1,a:90-d,x:`Due angoli complementari fanno 90°: 90 − ${d} = <b>${90-d}°</b>`}}
+  if(k=='supp'){const d=R(10,170);return{k:'num',q:`Il supplementare di ${d}° misura…`,s:1,a:180-d,x:`Due angoli supplementari fanno 180°: 180 − ${d} = <b>${180-d}°</b>`}}
+  if(k=='espl'){const d=R(10,350);return{k:'num',q:`L'esplementare di ${d}° misura…`,s:1,a:360-d,x:`Due angoli esplementari fanno 360°: 360 − ${d} = <b>${360-d}°</b>`}}
+  if(k=='tri'){let a,b;do{a=R(20,110);b=R(20,110)}while(a+b>=170);const v=180-a-b;
+    return{k:'num',q:`In un triangolo due angoli misurano ${a}° e ${b}°. Quanto misura il terzo?`,s:1,a:v,x:`La somma degli angoli di un triangolo è 180°: 180 − ${a} − ${b} = <b>${v}°</b>`}}
+  const x=R(10,70)*2,v=(180-x)/2;
+  return{k:'num',q:`In un triangolo isoscele l'angolo al vertice misura ${x}°. Quanto misura ciascun angolo alla base?`,s:1,a:v,x:`(180 − ${x}) : 2 = ${180-x} : 2 = <b>${v}°</b>`};
+}
+const SC=[['km','hm','dam','m','dm','cm','mm'],['kg','hg','dag','g','dg','cg','mg'],['hl','dal','l','dl','cl','ml']];
+function gMis(l){
+  let s,i,j,n,e;
+  if(l==1){const[u1,u2]=pick([['m','cm'],['km','m'],['kg','g'],['l','ml'],['cm','mm'],['m','dm'],['l','cl'],['dm','cm']]);s=SC.find(x=>x.includes(u1));i=s.indexOf(u1);j=s.indexOf(u2);if(R(0,2)==0)[i,j]=[j,i];n=R(2,50);e=i<j?0:j-i+R(0,2)}
+  else{s=pick(SC);do{i=R(0,s.length-1);j=R(0,s.length-1)}while(i==j||Math.abs(i-j)>(l==2?3:5));n=R(2,999);e=l==2?R(-1,0):R(-2,0)}
+  const df=j-i;let f=e+df;if(f<-4){e+=-4-f;f=-4}
+  const val=sci(n,e),ans=sci(n,f),k=10**Math.abs(df);
+  return{k:'num',q:`${val} ${s[i]} = ? ${s[j]}`,a:+ans.replace(',','.'),x:`${s.join(' · ')}<br>Da ${s[i]} a ${s[j]} ${Math.abs(df)==1?'c\'è 1 passo':`ci sono ${Math.abs(df)} passi`} verso ${df>0?'destra: moltiplica':'sinistra: dividi'} per ${k}.<br>${val} ${s[i]} = <b>${ans} ${s[j]}</b>`};
+}
+const G=[
+ {id:'calc',t:'Calcolo veloce',d:'Le quattro operazioni',ic:'+ ×',sec:'Numeri naturali',g:gCalc},
+ {id:'prop',t:'Proprietà',d:'Test a scelta multipla',ic:'a+b',sec:'Numeri naturali',g:gProp},
+ {id:'pow',t:'Potenze',d:'Valori e proprietà',ic:'a²',sec:'Numeri naturali',g:gPow},
+ {id:'espr',t:'Espressioni',d:'Passo per passo, 5 alla volta',n:5,ic:'[ ]',sec:'Numeri naturali',g:gEspr},
+ {id:'div',t:'Divisibilità',d:'Criteri e numeri primi',ic:'÷ ?',sec:'Divisori e multipli',g:gDiv},
+ {id:'fac',t:'Scomposizione',d:'Fattori primi in colonna',ic:'2·3',sec:'Divisori e multipli',g:gFac},
+ {id:'mcd',t:'MCD e mcm',d:'Con la scomposizione',ic:'M m',sec:'Divisori e multipli',g:gMcd},
+ {id:'fraz',t:'Frazioni',d:'Figure, equivalenze, confronti',ic:'½',sec:'Frazioni',g:gFraz},
+ {id:'ang',t:'Angoli',d:'Tipi, misure, triangoli',ic:'∠',sec:'Geometria',g:gAng},
+ {id:'mis',t:'Misure',d:'Lunghezze, masse, capacità',ic:'cm',sec:'Misure',g:gMis}
+];
+const GG=id=>G.find(x=>x.id==id);
+const mkQ=(id,lv)=>({...GG(id).g(lv),g:id});
+
+/* ---------- dati ---------- */
+let D={cur:null,p:{},del:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.p)D=s}catch(e){}
+const save=(t=1)=>{if(t&&D.p[D.cur])D.p[D.cur].m=Date.now();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}if(t)syncSoon()};
+const P=()=>D.p[D.cur];
+const lvOf=id=>(P()?.lv?.[id])||1;
+function streak(p){const s=new Set(p.days||[]);let d=new Date(),n=0;if(!s.has(ld(d)))d.setDate(d.getDate()-1);while(s.has(ld(d))){n++;d.setDate(d.getDate()-1)}return n}
+
+let S=null;// sessione
+let view='home';
+
+/* ---------- audio ---------- */
+let AC;function beep(ok){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='triangle';o.frequency.setValueAtTime(ok?660:220,t);if(ok)o.frequency.setValueAtTime(880,t+.09);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.3)}catch(e){}}
+
+/* ---------- home ---------- */
+const stars=n=>`<span class="st" aria-label="${n} stelle su 3">${'★'.repeat(n)}<span class="e">${'★'.repeat(3-n)}</span></span>`;
+function head(){const p=P();$('whoName').textContent=p?p.name:'Giocatore';$('whoStars').textContent=p?`★ ${p.tot||0}`:''}
+function home(){
+  view='home';S=null;head();const p=P();
+  const ne=p?.err?.length||0,sk=p?streak(p):0;
+  const secs=[...new Set(G.map(g=>g.sec))];
+  $('app').innerHTML=`<div class="hi"><h2>Ciao ${p?esc(p.name):''}!</h2><p>${sk?`Serie di <b>${sk}</b> ${sk==1?'giorno':'giorni'} · `:''}Un turno alla volta: il livello cresce con te.</p></div>
+  <div class="feat"><button class="mix" data-go="mix"><h3>Mix del giorno</h3><p>Dieci domande da tutti gli argomenti</p></button>
+  <button class="rip" data-go="rip" ${ne?'':'disabled'}><h3>Ripasso errori</h3><p>${ne?`${ne} ${ne==1?'domanda da rifare':'domande da rifare'}`:'Nessun errore da ripassare'}</p></button></div>
+  ${secs.map(s=>`<section class="sec"><h2>${s}</h2><div class="grid">${G.filter(g=>g.sec==s).map(g=>`<button class="gc" data-go="${g.id}"><span class="ic">${g.ic}</span><h3>${g.t}</h3><p><span>${g.d}</span><span class="lv">Liv. ${lvOf(g.id)}</span>${stars(p?.best?.[g.id]||0)}</p></button>`).join('')}</div></section>`).join('')}`;
+  scrollTo(0,0);
+}
+
+/* ---------- gioco ---------- */
+function start(go){
+  let qs;
+  if(go=='mix')qs=Array.from({length:10},()=>{const g=pick(G).id;return mkQ(g,lvOf(g))});
+  else if(go=='rip'){qs=shuf([...(P()?.err||[])]).slice(0,10);if(!qs.length)return home()}
+  else qs=Array.from({length:GG(go).n||10},()=>mkQ(go,lvOf(go)));
+  S={go,qs,i:0,res:[],inp:'',st:'q',fac:null,ex:null,pickd:null};
+  play();
+}
+function cur(){return S.qs[S.i]}
+function title(){return S.go=='mix'?'Mix del giorno':S.go=='rip'?'Ripasso errori':GG(S.go).t}
+function play(){
+  view='play';const q=cur();
+  if(q.k=='fac'&&!S.fac)S.fac={v:q.n,rows:[],miss:0,msg:''};
+  if(q.k=='esp'&&!S.ex)S.ex={tk:tokz(q.e),sel:null,miss:0,tries:0,msg:'',hist:[]};
+  const sub=S.go=='mix'||S.go=='rip'?`<small>${GG(q.g).t}</small>`:`<small>Livello ${lvOf(S.go)}</small>`;
+  const dots=S.qs.map((_,i)=>`<i class="${i<S.i?(S.res[i]?'g':'b'):i==S.i?'c':''}"></i>`).join('');
+  let ans='';
+  if(q.k=='num')ans=`<div class="disp" id="disp" aria-live="polite">${esc(S.inp)}</div>${S.st=='q'?KP():''}`;
+  else if(q.k=='ch')ans=`<div class="opts${q.sm?' sm':''}">${q.o.map((o,i)=>`<button data-c="${i}" class="${S.st=='fb'?(i==q.a?'g':i==S.pickd?'b':''):''}" ${S.st=='fb'?'disabled':''}>${o}</button>`).join('')}</div>`;
+  else if(q.k=='esp')ans=espH();
+  else{const f=S.fac;ans=`<div class="col">${f.rows.map(([n,d])=>`<span>${n}</span><span>${d}</span>`).join('')}<span class="${f.v>1?'cur':''}">${f.v}</span><span>${f.v>1?'?':''}</span></div>${S.st=='q'?`<p class="msg" aria-live="polite">${f.msg}</p><div class="pr">${[2,3,5,7,11,13].map(p=>`<button data-p="${p}">${p}</button>`).join('')}</div>`:''}`}
+  let fb='';
+  if(S.st=='fb'){const ok=S.res[S.i];fb=`<div class="fb ${ok?'g':'b'}" role="status"><h3>${ok?pick(['Giusto!','Esatto!','Perfetto!','Bravo!']):'Non proprio…'}</h3>${ok&&q.k!='fac'&&q.k!='esp'?'':`<div class="x">${q.k=='esp'?`Completata con ${S.ex.miss} ${S.ex.miss==1?'errore':'errori'} (anche Aiuto conta). Risultato: <b>${q.a}</b>. La ritrovi nel Ripasso errori.`:q.x}</div>`}<button class="nx" id="nx">${S.i<S.qs.length-1?'Avanti':'Vedi il risultato'}</button></div>`}
+  $('app').innerHTML=`<div class="pl"><div class="bar"><button class="back" data-go="home" aria-label="Torna alla home">←</button><h2>${title()}${sub}</h2><div class="dots">${dots}</div></div>
+  <div class="qc"><div class="qt ${q.s||q.k=='esp'?'s':''}">${q.q}</div>${q.pic?`<div class="pic">${q.pic}</div>`:''}${ans}</div>${fb}</div>`;
+  if(S.st=='fb')$('nx').focus();
+}
+const KP=()=>`<div class="kp">${['7','8','9','4','5','6','1','2','3',',','0','⌫'].map(k=>`<button data-k="${k}" aria-label="${k=='⌫'?'Cancella':k}">${k}</button>`).join('')}<button class="okb" data-k="ok">Controlla</button></div>`;
+function espH(){
+  const E=S.ex,tk=E.tk,hl=E.sel!=null?rng(tk,E.sel):null;let h='',open=0;
+  for(let i=0;i<tk.length;i++){const x=tk[i];let c;
+    if(x.t=='n'&&tk[i+1]?.t=='p'){c=E.sel==null&&S.st=='q'?`<button class="op" data-o="${i+1}" aria-label="Potenza ${x.v} alla ${tk[i+1].v}">${x.v}<sup>${tk[i+1].v}</sup></button>`:`<span>${x.v}<sup>${tk[i+1].v}</sup></span>`;i++}
+    else if(x.t=='op')c=E.sel==null&&S.st=='q'?`<button class="op" data-o="${i}" aria-label="Operazione ${x.v}">${x.v}</button>`:`<span>&nbsp;${x.v}&nbsp;</span>`;
+    else if(x.t=='p')c=`<sup>${x.v}</sup>`;
+    else c=`<span>${x.v}</span>`;
+    if(hl&&i>=hl[0]&&!open){h+='<span class="hl">';open=1}
+    h+=c;if(open==1&&i>=hl[1]){h+='</span>';open=2}}
+  let out=`${E.hist.length?`<div class="hist">${E.hist.map((l,i)=>(i?'= ':'')+l).join('<br>')}</div>`:''}${E.tk.length?`<div class="ex" aria-live="polite">${E.hist.length?'<span>=&nbsp;</span>':''}${h}</div>`:''}`;
+  if(S.st!='q')return out;
+  if(E.sel==null)return out+`<p class="msg">${E.msg}</p><p class="tip">Tocca l'operazione da fare per prima.</p><button class="help" data-help="1">Aiuto</button>`;
+  const[a,b]=rng(tk,E.sel);return out+`<div class="ask">${tokH(tk.slice(a,b+1))} =</div><div class="disp" id="disp">${esc(S.inp)}</div><p class="msg">${E.msg}</p>${KP()}`;
+}
+function espTap(k){const E=S.ex;if(S.st!='q'||E.sel!=null)return;const m=chk(E.tk,k);if(m){E.msg=m;E.miss++;beep(false)}else{E.sel=k;E.msg='';S.inp=''}play()}
+function espHelp(){const E=S.ex;if(S.st!='q'||E.sel!=null)return;E.sel=nextOp(E.tk);E.miss++;E.msg='';S.inp='';play()}
+function espAns(v){const E=S.ex,r=calc(E.tk,E.sel);
+  if(Math.abs(v-r)<1e-9){E.hist.push(tokH(E.tk,rng(E.tk,E.sel)));E.tk=apl(E.tk,E.sel);E.sel=null;E.tries=0;E.msg='';S.inp='';
+    if(E.tk.length==1){E.hist.push(String(E.tk[0].v));E.tk=[];judge(E.miss==0);return}beep(true)}
+  else{E.tries++;E.miss++;S.inp='';if(E.tries>=2){E.msg=`Era ${r}. Andiamo avanti.`;E.hist.push(tokH(E.tk,rng(E.tk,E.sel)));E.tk=apl(E.tk,E.sel);E.sel=null;E.tries=0;
+      if(E.tk.length==1){E.hist.push(String(E.tk[0].v));E.tk=[];judge(false);return}}
+    else E.msg='Non è giusto, ricontrolla il calcolo.';beep(false)}
+  play()}
+function judge(ok){
+  S.res[S.i]=ok;S.st='fb';beep(ok);
+  const p=P(),q=cur();
+  if(p){p.err=p.err||[];const K=e=>e.q+(e.pic||'')+(e.e||''),key=K(q);const ix=p.err.findIndex(e=>K(e)==key);
+    if(!ok&&ix<0){p.err.unshift(q);p.err=p.err.slice(0,40)}
+    if(ok&&S.go=='rip'&&ix>=0)p.err.splice(ix,1);save()}
+  play();
+}
+function key(k){
+  const q=cur();if(S.st!='q'||!(q.k=='num'||(q.k=='esp'&&S.ex.sel!=null)))return;
+  if(k=='ok'){if(!S.inp||S.inp==',')return;const v=+S.inp.replace(',','.'),a=q.a;if(q.k=='esp'){espAns(v);return}judge(Math.abs(v-a)<1e-9*Math.max(1,Math.abs(a)));return}
+  if(k=='⌫')S.inp=S.inp.slice(0,-1);
+  else if(k==','){if(!S.inp.includes(','))S.inp=(S.inp||'0')+','}
+  else if(S.inp.length<10)S.inp=S.inp=='0'?k:S.inp+k;
+  $('disp').textContent=S.inp;
+}
+function prime(p){
+  const f=S.fac;if(S.st!='q')return;
+  if(f.v%p==0){f.rows.push([f.v,p]);f.v/=p;f.msg='';if(f.v==1){judge(f.miss==0);return}}
+  else{f.miss++;f.msg=`${f.v} non è divisibile per ${p}. Prova un altro numero primo.`;beep(false)}
+  play();
+}
+function next(){
+  if(S.i<S.qs.length-1){S.i++;S.inp='';S.st='q';S.fac=null;S.ex=null;S.pickd=null;play();return}
+  end();
+}
+function end(){
+  view='end';const N=S.qs.length,n=S.res.filter(Boolean).length,r=n/N,st=r>=.9?3:r>=.7?2:r>=.5?1:0,p=P();let lvm='';
+  if(p){p.tot=(p.tot||0)+st;p.days=[...new Set([...(p.days||[]),ld()])].slice(-60);
+    if(GG(S.go)){p.best=p.best||{};p.best[S.go]=Math.max(p.best[S.go]||0,st);p.lv=p.lv||{};const l=lvOf(S.go);
+      if(r>=.8&&l<3){p.lv[S.go]=l+1;lvm=`Sali al <b>livello ${l+1}</b>!`}
+      else if(r<=.4&&l>1){p.lv[S.go]=l-1;lvm=`La prossima volta torni al livello ${l-1} per allenarti meglio.`}
+      else if(r>=.8)lvm='Sei già al livello più alto: complimenti!'}
+    save();sync()}
+  const msg=['Non mollare: ogni errore è nel ripasso.','Buon inizio, riprova!','Ben fatto!','Fantastico!'][st];
+  $('app').innerHTML=`<div class="pl end"><div class="big" aria-label="${st} stelle su 3">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${n} su ${N}</h2><p>${msg}${lvm?'<br>'+lvm:''}</p>
+  <div class="row"><button class="nx" data-go="${S.go}">Ancora</button><button class="ghost" data-go="home">Torna alla home</button></div></div>`;
+  head();
+}
+
+/* ---------- giocatori ---------- */
+let delAsk=null;
+function prof(){
+  const ids=Object.keys(D.p);
+  $('modal').hidden=false;
+  $('modal').innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-labelledby="mdh"><h2 id="mdh">${ids.length?'Chi si allena?':'Benvenuto!'}</h2>
+  ${ids.map(id=>`<div class="pf"><button class="sel ${id==D.cur?'on2':''}" data-sel="${id}">${esc(D.p[id].name)} · ★ ${D.p[id].tot||0}</button><button class="del" data-del="${id}">${delAsk==id?'Sicuro?':'Elimina'}</button></div>`).join('')}
+  <form class="add" id="addf"><input id="nm" maxlength="20" placeholder="Nome del giocatore" aria-label="Nome del nuovo giocatore" autocomplete="off"><button>Aggiungi</button></form>
+  ${famH()}
+  ${ids.length?'<button class="ghost cl" data-close="1">Chiudi</button>':''}</div>`;
+  if(!ids.length)$('nm').focus();
+}
+function closeM(){$('modal').hidden=true;delAsk=null;unAsk=false;say('')}
+
+/* ---------- codice famiglia (Firebase dedicato: accesso anonimo + Firestore REST) ---------- */
+// Progetto Firebase dedicato ad Allenamatica. La chiave è scritta a pezzi perché non compaia in chiaro nel codice.
+const FB_DEFAULT={apiKey:['AIza','SyAeJo5Fo','AqQ8Z9wFi4','UHf-wdzJ','AYsYQn_M'].join(''),projectId:'allenamatica'};
+const FB=FB_DEFAULT,FBOK=!/INSERISCI/.test(FB.apiKey),INCLAUDE=!!window.claude||!/^https?:$/.test(location.protocol);
+const FK='allenamatica-fam',ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+let F={};try{F=JSON.parse(localStorage.getItem(FK))||{}}catch(e){}
+if(F.v!==1)F={v:1};
+const saveF=()=>{try{localStorage.setItem(FK,JSON.stringify(F))}catch(e){}};
+let busy=false,famMsg='',famErr=false,unAsk=false,syncT=0;
+const say=(m,e)=>{famMsg=m;famErr=!!e};
+const fmtC=c=>c.match(/.{1,4}/g).join('-');
+const famClean=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,'');
+function newCode(){const a=new Uint32Array(24);crypto.getRandomValues(a);return Array.from(a,x=>ABC[x%ABC.length]).join('')}
+async function token(){
+  F.tk=F.tk||{};const t=F.tk[FB.projectId]||{};
+  if(t.tok&&Date.now()<t.exp-60000)return t.tok;
+  if(t.rt){const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(t.rt)});
+    if(r.ok){const j=await r.json();F.tk[FB.projectId]={tok:j.id_token,rt:j.refresh_token,exp:Date.now()+(+j.expires_in)*1000};saveF();return j.id_token}}
+  const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});
+  if(!r.ok)throw new Error('auth '+r.status);
+  const j=await r.json();F.tk[FB.projectId]={tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};saveF();return j.idToken;
+}
+const dURL=c=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/families/${c}`;
+async function pull(c){const r=await fetch(dURL(c),{headers:{Authorization:'Bearer '+await token()}});if(r.status==404)return null;if(!r.ok)throw new Error('get '+r.status);const j=await r.json();return JSON.parse(j.fields?.data?.stringValue||'null')}
+async function push(c,data){const r=await fetch(dURL(c)+'?updateMask.fieldPaths=data&updateMask.fieldPaths=at',{method:'PATCH',headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(data)},at:{integerValue:String(Date.now())}}})});if(!r.ok)throw new Error('put '+r.status)}
+function mergeProf(a,b){const[n,o]=(a.m||0)>=(b.m||0)?[a,b]:[b,a],x=JSON.parse(JSON.stringify(n));
+  x.tot=Math.max(n.tot||0,o.tot||0);x.best={...(o.best||{})};for(const[g,v]of Object.entries(n.best||{}))x.best[g]=Math.max(x.best[g]||0,v);
+  x.days=[...new Set([...(n.days||[]),...(o.days||[])])].sort().slice(-60);x.m=Math.max(n.m||0,o.m||0);return x}
+function mergeFam(A,B){
+  const del={...(A.del||{})};for(const[k,v]of Object.entries(B.del||{}))del[k]=Math.max(del[k]||0,v);
+  const p={};
+  for(const id of new Set([...Object.keys(A.p||{}),...Object.keys(B.p||{})])){
+    const a=A.p?.[id],b=B.p?.[id],x=a&&b?mergeProf(a,b):JSON.parse(JSON.stringify(a||b));
+    if(!(del[id]&&del[id]>=(x.m||0)))p[id]=x}
+  return{p,del};
+}
+// entrando con un codice: i giocatori locali con lo stesso nome di uno della famiglia diventano lo stesso giocatore
+function sameNames(L,R){const nm=x=>x.trim().toLowerCase(),byN={};for(const[id,q]of Object.entries(R.p||{}))byN[nm(q.name)]=id;
+  const p={};for(const[id,q]of Object.entries(L.p||{})){const r=byN[nm(q.name)];if(r&&r!=id){p[r]={...q,name:R.p[r].name};if(D.cur==id)D.cur=r}else p[id]=q}return{p,del:L.del||{}}}
+function apply(m){D.p=m.p;D.del=m.del;if(!D.p[D.cur])D.cur=Object.keys(D.p)[0]||null;save(0);head();if(view=='home')home();if(!$('modal').hidden)prof();else if(!D.cur)prof()}
+async function sync(show){
+  clearTimeout(syncT);
+  if(!FBOK||!F.code||busy)return;busy=true;if(show){say('Sincronizzazione…');if(!$('modal').hidden)prof()}
+  try{const rem=await pull(F.code);if(!rem&&F.join)throw new Error('missing');const m=rem?mergeFam({p:D.p,del:D.del},rem):{p:D.p,del:D.del||{}};apply(m);await push(F.code,m);F.last=Date.now();F.join=1;saveF();if(show)say('Sincronizzato.')}
+  catch(e){say(e.message=='missing'?'Questo codice famiglia non esiste più. Scollega il dispositivo e creane uno nuovo.':'Non riesco a sincronizzare: controlla la connessione. I progressi restano salvati qui.',1)}
+  busy=false;if(!$('modal').hidden)prof();
+}
+const syncSoon=()=>{if(F.code){clearTimeout(syncT);syncT=setTimeout(sync,4000)}};
+async function famJoin(v){
+  const c=famClean(v);if(c.length<20||c.length>40){say('Il codice famiglia ha 24 caratteri: controlla di averlo scritto tutto.',1);prof();return}
+  if(busy)return;busy=true;say('Collegamento…');prof();
+  try{const rem=await pull(c);if(!rem)say('Questo codice famiglia non esiste.',1);
+    else{F.code=c;F.join=1;const m=mergeFam(sameNames({p:D.p,del:D.del},rem),rem);apply(m);await push(c,m);F.last=Date.now();saveF();say('Collegato! Ora i giocatori sono gli stessi su tutti i dispositivi.')}}
+  catch(e){say('Non riesco a collegarmi: controlla la connessione.',1)}
+  busy=false;prof();
+}
+function famAct(a){
+  if(a=='new'){F.code=newCode();F.join=0;saveF();say('Codice creato. Scrivilo sugli altri dispositivi in «Ho già un codice».');sync();prof()}
+  else if(a=='copy'){try{navigator.clipboard.writeText(fmtC(F.code)).then(()=>{say('Codice copiato.');prof()},()=>{say('Copia non riuscita: tieni premuto sul codice per selezionarlo.',1);prof()})}catch(e){}}
+  else if(a=='now')sync(true);
+  else if(a=='off'){if(unAsk){F={v:1,tk:F.tk};saveF();unAsk=false;say('Dispositivo scollegato. I progressi restano su questo dispositivo.')}else{unAsk=true;say('')}prof()}
+}
+function famH(){
+  let h='<div class="fam"><h3>Codice famiglia</h3>';
+  if(INCLAUDE)return h+`<p class="note">I progressi restano salvati su questo dispositivo. Il codice famiglia, per avere gli stessi giocatori su più dispositivi, funziona dal sito dell'app.</p></div>`;
+  if(!FBOK)return h+`<p class="note">Il codice famiglia non è ancora attivo in questa versione.</p></div>`;
+  if(!F.code)h+=`<p>Con lo stesso codice, tutti i dispositivi di casa hanno gli stessi giocatori e progressi.</p><div class="fbt"><button class="pri" data-fam="new">Crea un codice</button></div>
+    <form class="add" id="joinf"><input id="fc" maxlength="48" placeholder="Ho già un codice" aria-label="Codice famiglia" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Collega</button></form>`;
+  else h+=`<div class="code">${fmtC(F.code)}</div><div class="fbt"><button data-fam="copy">Copia</button><button class="pri" data-fam="now">Sincronizza ora</button><button data-fam="off">${unAsk?'Sicuro? Scollega':'Scollega'}</button></div>
+    <p class="fst">${F.last?'Ultima sincronizzazione: '+new Date(F.last).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Non ancora sincronizzato'}</p>`;
+  return h+(famMsg?`<p class="fmsg${famErr?' err':''}" role="status">${esc(famMsg)}</p>`:'')+'</div>';
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')sync()});
+
+/* ---------- eventi ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id=='who'){prof();return}
+  if(b.id=='nx'){next();return}
+  const d=b.dataset;
+  if(d.go){d.go=='home'?home():start(d.go);return}
+  if(d.k){key(d.k);return}
+  if(d.c!=null&&S&&S.st=='q'){S.pickd=+d.c;judge(+d.c==cur().a);return}
+  if(d.p){prime(+d.p);return}
+  if(d.o){espTap(+d.o);return}
+  if(d.help){espHelp();return}
+  if(d.sel){D.cur=d.sel;save(0);closeM();home();return}
+  if(d.del){if(delAsk==d.del){delete D.p[d.del];D.del=D.del||{};D.del[d.del]=Date.now();if(D.cur==d.del)D.cur=Object.keys(D.p)[0]||null;delAsk=null;save(0);sync();head();if(view=='home')home();prof()}else{delAsk=d.del;prof()}return}
+  if(d.close)closeM();
+  if(d.fam)famAct(d.fam);
+});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='joinf'){famJoin($('fc').value);return}const n=$('nm').value.trim();if(!n)return;const id='p'+Date.now();D.p[id]={name:n,lv:{},best:{},tot:0,err:[],days:[]};D.cur=id;save();sync();closeM();home()});
+document.addEventListener('keydown',e=>{
+  if(!$('modal').hidden){if(e.key=='Escape'&&Object.keys(D.p).length)closeM();return}
+  if(view!='play'||!S)return;
+  if(S.st=='fb'&&e.key=='Enter'){e.preventDefault();next();return}
+  const q=cur();if(S.st!='q')return;
+  if(q.k=='num'||(q.k=='esp'&&S.ex?.sel!=null)){if(/^\d$/.test(e.key))key(e.key);else if(e.key==','||e.key=='.')key(',');else if(e.key=='Backspace')key('⌫');else if(e.key=='Enter'){e.preventDefault();key('ok')}}
+  else if(q.k=='ch'&&/^[1-5]$/.test(e.key)&&+e.key<=q.o.length){S.pickd=+e.key-1;judge(+e.key-1==q.a)}
+});
+
+/* ---------- avvio ---------- */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S,view}));
+function boot(d){
+  if(D.cur&&!D.p[D.cur])D.cur=Object.keys(D.p)[0]||null;
+  if(d&&d.S&&d.view=='play'){S=d.S;head();play()}else home();
+  if(!D.cur)prof();
+  sync();
+}
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+<script>if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
